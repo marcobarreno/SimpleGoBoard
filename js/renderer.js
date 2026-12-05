@@ -8,7 +8,7 @@
  *   - Overlays: AI Policy / MCTS heatmap, KataGo Territory Ownership, Exact Tromp-Taylor Area
  */
 
-import { BLACK, BOARD_SIZE, EMPTY, GTP_COLUMNS, PASS_MOVE, WHITE } from "./board.js";
+import { BLACK, BOARD_SIZE, EMPTY, GTP_COLUMNS, PASS_MOVE, WHITE, groupAndLiberties } from "./board.js";
 
 const STAR_POINTS = [
   [2, 2],
@@ -288,6 +288,8 @@ export class BoardRenderer {
     const {
       board,
       canHumanPlay = false,
+      canMarkDead = false,
+      deadMask = null,
       showMoveNumbers = false,
       moveNumberMap = null,
       overlayMode = "none", // "none" | "policy" | "ownership" | "area"
@@ -354,12 +356,26 @@ export class BoardRenderer {
       ctx.fillText(rowStr, m + span + labelOffset, pos);
     }
 
-    // 4. Stones
+    // 4. Stones (dead stones rendered translucent with subtle vermilion X)
     for (let pt = 0; pt < BOARD_SIZE * BOARD_SIZE; pt++) {
       const val = board.grid[pt];
       if (val === EMPTY) continue;
+      const isDead = Boolean(deadMask && deadMask[pt]);
       const { x, y } = this.pointToXY(pt);
-      this._drawStone(ctx, x, y, val, stoneR, 1.0);
+      this._drawStone(ctx, x, y, val, stoneR, isDead ? 0.36 : 1.0);
+      if (isDead) {
+        const xs = stoneR * 0.36;
+        ctx.save();
+        ctx.strokeStyle = "rgba(191, 68, 53, 0.88)";
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(x - xs, y - xs);
+        ctx.lineTo(x + xs, y + xs);
+        ctx.moveTo(x + xs, y - xs);
+        ctx.lineTo(x - xs, y + xs);
+        ctx.stroke();
+        ctx.restore();
+      }
     }
 
     // 5. Simple Ko indicator
@@ -382,7 +398,7 @@ export class BoardRenderer {
       for (let pt = 0; pt < 81; pt++) {
         const val = board.grid[pt];
         const num = moveNumberMap[pt];
-        if (val === EMPTY || !num) continue;
+        if (val === EMPTY || !num || (deadMask && deadMask[pt])) continue;
         const { x, y } = this.pointToXY(pt);
         const isLast = pt === board.lastMove;
         ctx.fillStyle = isLast
@@ -397,7 +413,7 @@ export class BoardRenderer {
     } else if (board.lastMove >= 0 && board.lastMove < 81) {
       const pt = board.lastMove;
       const val = board.grid[pt];
-      if (val !== EMPTY) {
+      if (val !== EMPTY && !(deadMask && deadMask[pt])) {
         const { x, y } = this.pointToXY(pt);
         ctx.save();
         ctx.beginPath();
@@ -433,7 +449,8 @@ export class BoardRenderer {
     } else if (overlayMode === "area" && exactArea) {
       const own = exactArea.ownership;
       for (let pt = 0; pt < 81; pt++) {
-        if (board.grid[pt] !== EMPTY) continue;
+        const isDead = Boolean(deadMask && deadMask[pt]);
+        if (board.grid[pt] !== EMPTY && !isDead) continue;
         const v = own[pt];
         const { x, y } = this.pointToXY(pt);
         const side = cell * 0.28;
@@ -516,8 +533,26 @@ export class BoardRenderer {
       ctx.restore();
     }
 
-    // 10. Interactive hover ghost stone for human player
-    if (canHumanPlay && this.hoverPt >= 0 && this.hoverPt < 81 && board.grid[this.hoverPt] === EMPTY) {
+    // 10. Interactive hover feedback: either dead-stone group highlight OR stone placement ghost
+    if (canMarkDead && this.hoverPt >= 0 && this.hoverPt < 81 && board.grid[this.hoverPt] !== EMPTY) {
+      const { stones } = groupAndLiberties(board.grid, this.hoverPt);
+      ctx.save();
+      ctx.strokeStyle = "#BF4435";
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([4, 3]);
+      for (let i = 0; i < stones.length; i++) {
+        const { x, y } = this.pointToXY(stones[i]);
+        ctx.beginPath();
+        ctx.arc(x, y, stoneR * 1.04, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else if (
+      canHumanPlay &&
+      this.hoverPt >= 0 &&
+      this.hoverPt < 81 &&
+      board.grid[this.hoverPt] === EMPTY
+    ) {
       const { x, y } = this.pointToXY(this.hoverPt);
       if (board.isLegal(this.hoverPt)) {
         this._drawStone(ctx, x, y, board.toPlay, stoneR * 0.96, 0.42);

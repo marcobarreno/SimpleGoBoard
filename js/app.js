@@ -4,7 +4,7 @@
  * Web Worker neural network & MCTS orchestration, live overlays, win-rate chart, and SGF export.
  */
 
-import { BLACK, Board, PASS_MOVE, WHITE, exportSgf, moveToGtp } from "./board.js";
+import { BLACK, Board, EMPTY, PASS_MOVE, WHITE, exportSgf, groupAndLiberties, moveToGtp } from "./board.js";
 import { pickBalancedOpeningMove } from "./agents.js";
 import { BoardRenderer, StoneAudio } from "./renderer.js";
 
@@ -58,6 +58,7 @@ class SimpleGoApp {
     this.gameOver = false;
     this.resultText = "";
     this.resignedBy = 0;
+    this.deadMask = new Uint8Array(81);
 
     // AI worker & async sequencing
     this.worker = new Worker("./js/ai-worker.js", { type: "module" });
@@ -160,7 +161,7 @@ class SimpleGoApp {
 
     // Canvas hover & click
     this.canvas.addEventListener("mousemove", (e) => {
-      if (!this._canHumanPlayNow()) {
+      if (!this._canHumanPlayNow() && !this._canMarkDeadNow()) {
         if (this.renderer.hoverPt !== -1) {
           this.renderer.hoverPt = -1;
           this._renderBoard();
@@ -182,9 +183,13 @@ class SimpleGoApp {
     });
 
     this.canvas.addEventListener("click", (e) => {
-      if (!this._canHumanPlayNow()) return;
       const pt = this.renderer.xyToPoint(e.clientX, e.clientY);
       if (pt < 0) return;
+      if (this._canMarkDeadNow()) {
+        this._toggleDeadGroupAt(pt);
+        return;
+      }
+      if (!this._canHumanPlayNow()) return;
       const board = this._liveBoard();
       if (!board.isLegal(pt)) return;
       this._applyHumanMove(pt);
@@ -521,6 +526,36 @@ class SimpleGoApp {
     return this._isHumanTurn(this._liveBoard());
   }
 
+  _canMarkDeadNow() {
+    return this.gameOver && !this.resignedBy && this._isViewingLive();
+  }
+
+  _hasDeadStones() {
+    for (let i = 0; i < 81; i++) if (this.deadMask[i]) return true;
+    return false;
+  }
+
+  _recomputeFinalResult(board) {
+    if (this.resignedBy) return;
+    const br = board.areaBreakdown(this.deadMask);
+    const absScore = Math.abs(br.score).toFixed(1);
+    if (br.score > 0) this.resultText = `B+${absScore}`;
+    else if (br.score < 0) this.resultText = `W+${absScore}`;
+    else this.resultText = "Draw";
+  }
+
+  _toggleDeadGroupAt(pt) {
+    const board = this._liveBoard();
+    if (board.grid[pt] === EMPTY) return;
+    const { stones } = groupAndLiberties(board.grid, pt);
+    const nextVal = this.deadMask[pt] ? 0 : 1;
+    for (let i = 0; i < stones.length; i++) {
+      this.deadMask[stones[i]] = nextVal;
+    }
+    this._recomputeFinalResult(board);
+    this._refreshAllUI();
+  }
+
   resetGame() {
     this._stopWatchAutoplay();
     this.gameGeneration += 1;
@@ -547,6 +582,7 @@ class SimpleGoApp {
     this.gameOver = false;
     this.resultText = "";
     this.resignedBy = 0;
+    this.deadMask.fill(0);
     this.hintMove = -1;
     this.liveAnalysis = null;
     this.el.timingText.textContent = "—";
@@ -633,15 +669,13 @@ class SimpleGoApp {
   _finishGameByScore(board) {
     this._stopWatchAutoplay();
     this.gameOver = true;
-    const br = board.areaBreakdown();
-    const absScore = Math.abs(br.score).toFixed(1);
-    if (br.score > 0) this.resultText = `B+${absScore}`;
-    else if (br.score < 0) this.resultText = `W+${absScore}`;
-    else this.resultText = "Draw";
+    this.deadMask.fill(0);
+    this._recomputeFinalResult(board);
 
-    // Automatically show exact territory scoring on game completion
+    // Automatically show exact territory scoring on game completion and run AI dead-stone pre-detection
     this.overlayMode = "area";
     this._syncOverlayButtons();
+    this._requestPositionAnalysis(board, this.snapshots.length - 1, false, true);
   }
 
   resignGame() {
@@ -668,6 +702,7 @@ class SimpleGoApp {
     this.gameOver = false;
     this.resultText = "";
     this.resignedBy = 0;
+    this.deadMask.fill(0);
     this.hintMove = -1;
 
     // In Human vs AI, step back until it's the human's turn again (typically 2 plies)
@@ -701,6 +736,7 @@ class SimpleGoApp {
     this.gameOver = false;
     this.resultText = "";
     this.resignedBy = 0;
+    this.deadMask.fill(0);
     this.hintMove = -1;
     this.liveAnalysis = null;
     this._refreshAllUI();
@@ -791,12 +827,12 @@ class SimpleGoApp {
     });
   }
 
-  _requestPositionAnalysis(board, ply, isHint = false) {
+  _requestPositionAnalysis(board, ply, isHint = false, detectDead = false) {
     const model = this._analyzerModel();
     if (!model) return;
     const reqId = ++this.reqSeq;
     const gen = this.gameGeneration;
-    this.activeAnalysisReqId = { reqId, gen, ply, isHint };
+    this.activeAnalysisReqId = { reqId, gen, ply, isHint, detectDead };
     if (isHint) this._setThinking(true, "Analyzing…");
     this.worker.postMessage({
       type: "analyze",
@@ -805,7 +841,7 @@ class SimpleGoApp {
       modelId: model.id,
       metaFile: model.metaFile,
       weightsFile: model.weightsFile,
-      evalSymmetries: Math.min(4, this.evalSymmetries),
+      evalSymmetries: detectDead ? 8 : Math.min(4, this.evalSymmetries),
     });
   }
 
@@ -817,13 +853,6 @@ class SimpleGoApp {
   setOverlay(mode) {
     this.overlayMode = mode;
     this._syncOverlayButtons();
-    const notes = {
-      none: "Clean board",
-      policy: "Top candidate move probabilities (%)",
-      ownership: "KataGo 81-pt territory prediction",
-      area: "Exact Tromp-Taylor enclosed area",
-    };
-    this.el.overlayNote.textContent = notes[mode] || "";
 
     if ((mode === "policy" || mode === "ownership") && !this.liveAnalysis) {
       const snap = this.snapshots[this.viewPly];
@@ -839,6 +868,13 @@ class SimpleGoApp {
     for (const btn of this.el.overlaySwitcher.querySelectorAll("button[data-overlay]")) {
       btn.classList.toggle("active", btn.dataset.overlay === this.overlayMode);
     }
+    const notes = {
+      none: "Clean board",
+      policy: "Top candidate move probabilities (%)",
+      ownership: "KataGo 81-pt territory prediction",
+      area: "Exact Tromp-Taylor enclosed area",
+    };
+    this.el.overlayNote.textContent = notes[this.overlayMode] || "";
   }
 
   toggleWatchAutoplay() {
@@ -943,6 +979,11 @@ class SimpleGoApp {
         snap.topCandidates = an.topCandidates;
       }
 
+      if (pending.detectDead && this.gameOver && !this.resignedBy && snap && an.ownershipBlack) {
+        this.deadMask = snap.board.detectDeadFromOwnership(an.ownershipBlack, 0.35);
+        this._recomputeFinalResult(snap.board);
+      }
+
       if (pending.isHint && an.topCandidates && an.topCandidates.length > 0) {
         this.hintMove = an.topCandidates[0].move;
         const topPct = Math.round(an.topCandidates[0].prob * 100);
@@ -984,11 +1025,12 @@ class SimpleGoApp {
 
   _updateActionButtons() {
     const canPlay = this._canHumanPlayNow();
+    const canMark = this._canMarkDeadNow();
     this.el.btnPass.disabled = !canPlay;
     this.el.btnUndo.disabled = this.snapshots.length <= 1 || this.activeMoveReqId !== null;
     this.el.btnResign.disabled = this.gameOver;
     this.el.btnHint.disabled = this.gameOver || this.activeMoveReqId !== null;
-    this.canvas.classList.toggle("readonly", !canPlay);
+    this.canvas.classList.toggle("readonly", !canPlay && !canMark);
     this._updateWatchButtons();
   }
 
@@ -996,6 +1038,7 @@ class SimpleGoApp {
     const snap = this.snapshots[this.viewPly];
     const board = snap.board;
     const isLive = this._isViewingLive();
+    const activeDeadMask = this.gameOver && !this.resignedBy && isLive ? this.deadMask : null;
 
     // Status bar
     this.el.capturesText.textContent = `Caps B:${board.capturesBlack} W:${board.capturesWhite}`;
@@ -1034,24 +1077,39 @@ class SimpleGoApp {
       this.el.bannerActions.append(liveBtn, branchBtn);
     } else if (this.gameOver) {
       this.el.boardBanner.className = "board-banner gameover";
-      const br = board.areaBreakdown();
+      const br = board.areaBreakdown(activeDeadMask);
       const detail = this.resignedBy
         ? `Result: ${this.resultText}`
-        : `Final Tromp-Taylor Score: ${this.resultText} (B ${br.blackArea} vs W ${br.whiteArea} + ${br.komi})`;
+        : `Final Score: ${this.resultText} (B ${br.blackArea} vs W ${(br.whiteArea + br.komi).toFixed(1)}) · Click any stone to toggle dead groups`;
       this.el.bannerText.textContent = detail;
       this.el.bannerActions.innerHTML = "";
+
+      if (!this.resignedBy) {
+        if (this._hasDeadStones()) {
+          const clearBtn = document.createElement("button");
+          clearBtn.className = "btn btn-sm";
+          clearBtn.textContent = "Clear Dead";
+          clearBtn.onclick = () => {
+            this.deadMask.fill(0);
+            this._recomputeFinalResult(board);
+            this._refreshAllUI();
+          };
+          this.el.bannerActions.append(clearBtn);
+        }
+        const autoBtn = document.createElement("button");
+        autoBtn.className = "btn btn-sm";
+        autoBtn.textContent = "Auto-Detect";
+        autoBtn.title = "Use v4 neural ownership head to detect dead groups";
+        autoBtn.onclick = () => this._requestPositionAnalysis(board, this.viewPly, false, true);
+        this.el.bannerActions.append(autoBtn);
+      }
 
       const rematchBtn = document.createElement("button");
       rematchBtn.className = "btn btn-sm btn-primary";
       rematchBtn.textContent = "Rematch";
       rematchBtn.onclick = () => this.resetGame();
 
-      const sgfBtn = document.createElement("button");
-      sgfBtn.className = "btn btn-sm";
-      sgfBtn.textContent = "Download SGF";
-      sgfBtn.onclick = () => this.downloadSgf();
-
-      this.el.bannerActions.append(rematchBtn, sgfBtn);
+      this.el.bannerActions.append(rematchBtn);
     } else {
       this.el.boardBanner.className = "board-banner hidden";
     }
@@ -1088,13 +1146,20 @@ class SimpleGoApp {
 
     // Exact area score breakdown panel
     if (this.overlayMode === "area" || this.gameOver) {
-      const br = board.areaBreakdown();
+      const br = board.areaBreakdown(activeDeadMask);
       const lead = br.score >= 0 ? `B+${br.score.toFixed(1)}` : `W+${Math.abs(br.score).toFixed(1)}`;
+      const deadLine =
+        br.deadBlack + br.deadWhite > 0
+          ? `<div><strong>Dead stones removed:</strong> B:${br.deadBlack} · W:${br.deadWhite}</div>`
+          : this._canMarkDeadNow()
+          ? `<div style="color:var(--ink-muted)">Tip: click any dead stone group on the board to adjust score.</div>`
+          : "";
       this.el.scoreBreakdown.classList.remove("hidden");
       this.el.scoreBreakdown.innerHTML = `
         <div><strong>Black:</strong> ${br.blackStones} stones + ${br.blackTerr} territory = <strong>${br.blackArea}</strong></div>
         <div><strong>White:</strong> ${br.whiteStones} stones + ${br.whiteTerr} territory + ${br.komi} komi = <strong>${(br.whiteArea + br.komi).toFixed(1)}</strong></div>
-        <div><strong>Tromp-Taylor Margin:</strong> ${lead}${br.dame > 0 ? ` (${br.dame} dame)` : ""}</div>
+        <div><strong>Area Margin:</strong> ${lead}${br.dame > 0 ? ` (${br.dame} dame)` : ""}</div>
+        ${deadLine}
       `;
     } else {
       this.el.scoreBreakdown.classList.add("hidden");
@@ -1110,14 +1175,18 @@ class SimpleGoApp {
   _renderBoard() {
     const snap = this.snapshots[this.viewPly];
     if (!snap) return;
+    const isLive = this._isViewingLive();
+    const activeDeadMask = this.gameOver && !this.resignedBy && isLive ? this.deadMask : null;
     const policy = (this.liveAnalysis && this.liveAnalysis.policy) || snap.policy;
     const ownershipBlack =
       (this.liveAnalysis && this.liveAnalysis.ownershipBlack) || snap.ownershipBlack;
-    const exactArea = this.overlayMode === "area" ? snap.board.areaBreakdown() : null;
+    const exactArea = this.overlayMode === "area" ? snap.board.areaBreakdown(activeDeadMask) : null;
 
     this.renderer.render({
       board: snap.board,
       canHumanPlay: this._canHumanPlayNow(),
+      canMarkDead: this._canMarkDeadNow(),
+      deadMask: activeDeadMask,
       showMoveNumbers: this.showMoveNumbers,
       moveNumberMap: snap.moveNumberMap,
       overlayMode: this.overlayMode,

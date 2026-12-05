@@ -295,14 +295,17 @@ export class Board {
     return nxt;
   }
 
-  trompTaylorOwnership() {
+  trompTaylorOwnership(deadMask = null) {
+    const grid = this.grid;
     const own = new Float32Array(NUM_POINTS);
     const visited = new Uint8Array(NUM_POINTS);
     const region = [];
     const stack = [];
 
+    const eff = (pt) => (deadMask && deadMask[pt] ? EMPTY : grid[pt]);
+
     for (let pt = 0; pt < NUM_POINTS; pt++) {
-      const val = this.grid[pt];
+      const val = eff(pt);
       if (val === BLACK) {
         own[pt] = 1.0;
       } else if (val === WHITE) {
@@ -321,7 +324,7 @@ export class Board {
           const nbs = NEIGHBORS[cur];
           for (let i = 0; i < nbs.length; i++) {
             const nb = nbs[i];
-            const nval = this.grid[nb];
+            const nval = eff(nb);
             if (nval === EMPTY) {
               if (!visited[nb]) {
                 visited[nb] = 1;
@@ -346,8 +349,8 @@ export class Board {
     return own;
   }
 
-  trompTaylorScore() {
-    const own = this.trompTaylorOwnership();
+  trompTaylorScore(deadMask = null) {
+    const own = this.trompTaylorOwnership(deadMask);
     let blackArea = 0;
     let whiteArea = 0;
     for (let i = 0; i < NUM_POINTS; i++) {
@@ -357,17 +360,25 @@ export class Board {
     return blackArea - whiteArea - this.komi;
   }
 
-  areaBreakdown() {
-    const own = this.trompTaylorOwnership();
+  areaBreakdown(deadMask = null) {
+    const own = this.trompTaylorOwnership(deadMask);
     let blackStones = 0;
     let whiteStones = 0;
     let blackTerr = 0;
     let whiteTerr = 0;
+    let deadBlack = 0;
+    let deadWhite = 0;
     let dame = 0;
     for (let i = 0; i < NUM_POINTS; i++) {
       const g = this.grid[i];
-      if (g === BLACK) blackStones += 1;
-      else if (g === WHITE) whiteStones += 1;
+      const isDead = Boolean(deadMask && deadMask[i]);
+      if (isDead) {
+        if (g === BLACK) deadBlack += 1;
+        else if (g === WHITE) deadWhite += 1;
+      }
+      const eff = isDead ? EMPTY : g;
+      if (eff === BLACK) blackStones += 1;
+      else if (eff === WHITE) whiteStones += 1;
       else if (own[i] > 0.5) blackTerr += 1;
       else if (own[i] < -0.5) whiteTerr += 1;
       else dame += 1;
@@ -380,6 +391,8 @@ export class Board {
       whiteStones,
       blackTerr,
       whiteTerr,
+      deadBlack,
+      deadWhite,
       dame,
       blackArea,
       whiteArea,
@@ -387,6 +400,29 @@ export class Board {
       score,
       ownership: own,
     };
+  }
+
+  /** Detect dead connected groups using a neural ownership map (ownershipBlack[81] in [-1, +1]). */
+  detectDeadFromOwnership(ownershipBlack, threshold = 0.35) {
+    const dead = new Uint8Array(NUM_POINTS);
+    if (!ownershipBlack) return dead;
+    const visited = new Uint8Array(NUM_POINTS);
+    for (let pt = 0; pt < NUM_POINTS; pt++) {
+      const color = this.grid[pt];
+      if (color === EMPTY || visited[pt]) continue;
+      const { stones } = groupAndLiberties(this.grid, pt);
+      let ownSum = 0.0;
+      for (let i = 0; i < stones.length; i++) {
+        visited[stones[i]] = 1;
+        ownSum += ownershipBlack[stones[i]];
+      }
+      const avgOwn = ownSum / stones.length;
+      // Black stone group owned strongly by White (avgOwn < -threshold), or vice versa
+      if ((color === BLACK && avgOwn < -threshold) || (color === WHITE && avgOwn > threshold)) {
+        for (let i = 0; i < stones.length; i++) dead[stones[i]] = 1;
+      }
+    }
+    return dead;
   }
 
   winner() {
