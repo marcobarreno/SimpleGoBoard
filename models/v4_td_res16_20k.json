@@ -1,0 +1,174 @@
+{
+  "id": "v4_td_res16_20k",
+  "name": "v4 ResNet 16x1 (TD-Lambda)",
+  "shortName": "v4 TD Res16",
+  "algorithm": "td",
+  "dualHead": false,
+  "inChannels": 12,
+  "useGoPlanes": true,
+  "params": 8099,
+  "modelCfg": {
+    "type": "resnet",
+    "channels": 16,
+    "num_blocks": 1,
+    "value_hidden": 32,
+    "activation": "relu",
+    "norm": "group",
+    "spatial_policy": true,
+    "global_pool": true,
+    "aux_heads": true
+  },
+  "weightsFile": "v4_td_res16_20k.bin",
+  "totalFloats": 8099,
+  "tensors": {
+    "stem.0.weight": {
+      "offset": 0,
+      "length": 1728,
+      "shape": [
+        16,
+        12,
+        3,
+        3
+      ]
+    },
+    "stem.1.weight": {
+      "offset": 1728,
+      "length": 16,
+      "shape": [
+        16
+      ]
+    },
+    "stem.1.bias": {
+      "offset": 1744,
+      "length": 16,
+      "shape": [
+        16
+      ]
+    },
+    "blocks.0.conv1.weight": {
+      "offset": 1760,
+      "length": 2304,
+      "shape": [
+        16,
+        16,
+        3,
+        3
+      ]
+    },
+    "blocks.0.norm1.weight": {
+      "offset": 4064,
+      "length": 16,
+      "shape": [
+        16
+      ]
+    },
+    "blocks.0.norm1.bias": {
+      "offset": 4080,
+      "length": 16,
+      "shape": [
+        16
+      ]
+    },
+    "blocks.0.global_bias.fc.weight": {
+      "offset": 4096,
+      "length": 512,
+      "shape": [
+        16,
+        32
+      ]
+    },
+    "blocks.0.global_bias.fc.bias": {
+      "offset": 4608,
+      "length": 16,
+      "shape": [
+        16
+      ]
+    },
+    "blocks.0.conv2.weight": {
+      "offset": 4624,
+      "length": 2304,
+      "shape": [
+        16,
+        16,
+        3,
+        3
+      ]
+    },
+    "blocks.0.norm2.weight": {
+      "offset": 6928,
+      "length": 16,
+      "shape": [
+        16
+      ]
+    },
+    "blocks.0.norm2.bias": {
+      "offset": 6944,
+      "length": 16,
+      "shape": [
+        16
+      ]
+    },
+    "heads.value_trunk.0.weight": {
+      "offset": 6960,
+      "length": 1024,
+      "shape": [
+        32,
+        32
+      ]
+    },
+    "heads.value_trunk.0.bias": {
+      "offset": 7984,
+      "length": 32,
+      "shape": [
+        32
+      ]
+    },
+    "heads.value_out.weight": {
+      "offset": 8016,
+      "length": 32,
+      "shape": [
+        1,
+        32
+      ]
+    },
+    "heads.value_out.bias": {
+      "offset": 8048,
+      "length": 1,
+      "shape": [
+        1
+      ]
+    },
+    "heads.ownership_conv.weight": {
+      "offset": 8049,
+      "length": 16,
+      "shape": [
+        1,
+        16,
+        1,
+        1
+      ]
+    },
+    "heads.ownership_conv.bias": {
+      "offset": 8065,
+      "length": 1,
+      "shape": [
+        1
+      ]
+    },
+    "heads.score_head.weight": {
+      "offset": 8066,
+      "length": 32,
+      "shape": [
+        1,
+        32
+      ]
+    },
+    "heads.score_head.bias": {
+      "offset": 8098,
+      "length": 1,
+      "shape": [
+        1
+      ]
+    }
+  }
+}

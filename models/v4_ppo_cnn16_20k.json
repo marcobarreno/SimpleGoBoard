@@ -1,0 +1,182 @@
+{
+  "id": "v4_ppo_cnn16_20k",
+  "name": "v4 ConvNet 16x2 Compact (PPO)",
+  "shortName": "v4 CNN16",
+  "algorithm": "ppo",
+  "dualHead": true,
+  "inChannels": 12,
+  "useGoPlanes": true,
+  "params": 5797,
+  "modelCfg": {
+    "type": "cnn",
+    "channels": 16,
+    "num_layers": 2,
+    "value_hidden": 32,
+    "activation": "relu",
+    "norm": "group",
+    "spatial_policy": true,
+    "global_pool": true,
+    "aux_heads": true
+  },
+  "weightsFile": "v4_ppo_cnn16_20k.bin",
+  "totalFloats": 5797,
+  "tensors": {
+    "trunk.0.weight": {
+      "offset": 0,
+      "length": 1728,
+      "shape": [
+        16,
+        12,
+        3,
+        3
+      ]
+    },
+    "trunk.1.weight": {
+      "offset": 1728,
+      "length": 16,
+      "shape": [
+        16
+      ]
+    },
+    "trunk.1.bias": {
+      "offset": 1744,
+      "length": 16,
+      "shape": [
+        16
+      ]
+    },
+    "trunk.3.weight": {
+      "offset": 1760,
+      "length": 2304,
+      "shape": [
+        16,
+        16,
+        3,
+        3
+      ]
+    },
+    "trunk.4.weight": {
+      "offset": 4064,
+      "length": 16,
+      "shape": [
+        16
+      ]
+    },
+    "trunk.4.bias": {
+      "offset": 4080,
+      "length": 16,
+      "shape": [
+        16
+      ]
+    },
+    "global_bias.fc.weight": {
+      "offset": 4096,
+      "length": 512,
+      "shape": [
+        16,
+        32
+      ]
+    },
+    "global_bias.fc.bias": {
+      "offset": 4608,
+      "length": 16,
+      "shape": [
+        16
+      ]
+    },
+    "heads.value_trunk.0.weight": {
+      "offset": 4624,
+      "length": 1024,
+      "shape": [
+        32,
+        32
+      ]
+    },
+    "heads.value_trunk.0.bias": {
+      "offset": 5648,
+      "length": 32,
+      "shape": [
+        32
+      ]
+    },
+    "heads.value_out.weight": {
+      "offset": 5680,
+      "length": 32,
+      "shape": [
+        1,
+        32
+      ]
+    },
+    "heads.value_out.bias": {
+      "offset": 5712,
+      "length": 1,
+      "shape": [
+        1
+      ]
+    },
+    "heads.ownership_conv.weight": {
+      "offset": 5713,
+      "length": 16,
+      "shape": [
+        1,
+        16,
+        1,
+        1
+      ]
+    },
+    "heads.ownership_conv.bias": {
+      "offset": 5729,
+      "length": 1,
+      "shape": [
+        1
+      ]
+    },
+    "heads.score_head.weight": {
+      "offset": 5730,
+      "length": 32,
+      "shape": [
+        1,
+        32
+      ]
+    },
+    "heads.score_head.bias": {
+      "offset": 5762,
+      "length": 1,
+      "shape": [
+        1
+      ]
+    },
+    "heads.policy_board_conv.weight": {
+      "offset": 5763,
+      "length": 16,
+      "shape": [
+        1,
+        16,
+        1,
+        1
+      ]
+    },
+    "heads.policy_board_conv.bias": {
+      "offset": 5779,
+      "length": 1,
+      "shape": [
+        1
+      ]
+    },
+    "heads.policy_pass_fc.weight": {
+      "offset": 5780,
+      "length": 16,
+      "shape": [
+        1,
+        16
+      ]
+    },
+    "heads.policy_pass_fc.bias": {
+      "offset": 5796,
+      "length": 1,
+      "shape": [
+        1
+      ]
+    }
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "id": "v4_ppo_cnn32x3_silu_20k",
+  "name": "v4 ConvNet 32x3 SiLU (PPO)",
+  "shortName": "v4 CNN32 SiLU",
+  "algorithm": "ppo",
+  "dualHead": true,
+  "inChannels": 12,
+  "useGoPlanes": true,
+  "params": 28549,
+  "modelCfg": {
+    "type": "cnn",
+    "channels": 32,
+    "num_layers": 3,
+    "value_hidden": 64,
+    "activation": "silu",
+    "norm": "group",
+    "spatial_policy": true,
+    "global_pool": true,
+    "aux_heads": true
+  },
+  "weightsFile": "v4_ppo_cnn32x3_silu_20k.bin",
+  "totalFloats": 28549,
+  "tensors": {
+    "trunk.0.weight": {
+      "offset": 0,
+      "length": 3456,
+      "shape": [
+        32,
+        12,
+        3,
+        3
+      ]
+    },
+    "trunk.1.weight": {
+      "offset": 3456,
+      "length": 32,
+      "shape": [
+        32
+      ]
+    },
+    "trunk.1.bias": {
+      "offset": 3488,
+      "length": 32,
+      "shape": [
+        32
+      ]
+    },
+    "trunk.3.weight": {
+      "offset": 3520,
+      "length": 9216,
+      "shape": [
+        32,
+        32,
+        3,
+        3
+      ]
+    },
+    "trunk.4.weight": {
+      "offset": 12736,
+      "length": 32,
+      "shape": [
+        32
+      ]
+    },
+    "trunk.4.bias": {
+      "offset": 12768,
+      "length": 32,
+      "shape": [
+        32
+      ]
+    },
+    "trunk.6.weight": {
+      "offset": 12800,
+      "length": 9216,
+      "shape": [
+        32,
+        32,
+        3,
+        3
+      ]
+    },
+    "trunk.7.weight": {
+      "offset": 22016,
+      "length": 32,
+      "shape": [
+        32
+      ]
+    },
+    "trunk.7.bias": {
+      "offset": 22048,
+      "length": 32,
+      "shape": [
+        32
+      ]
+    },
+    "global_bias.fc.weight": {
+      "offset": 22080,
+      "length": 2048,
+      "shape": [
+        32,
+        64
+      ]
+    },
+    "global_bias.fc.bias": {
+      "offset": 24128,
+      "length": 32,
+      "shape": [
+        32
+      ]
+    },
+    "heads.value_trunk.0.weight": {
+      "offset": 24160,
+      "length": 4096,
+      "shape": [
+        64,
+        64
+      ]
+    },
+    "heads.value_trunk.0.bias": {
+      "offset": 28256,
+      "length": 64,
+      "shape": [
+        64
+      ]
+    },
+    "heads.value_out.weight": {
+      "offset": 28320,
+      "length": 64,
+      "shape": [
+        1,
+        64
+      ]
+    },
+    "heads.value_out.bias": {
+      "offset": 28384,
+      "length": 1,
+      "shape": [
+        1
+      ]
+    },
+    "heads.ownership_conv.weight": {
+      "offset": 28385,
+      "length": 32,
+      "shape": [
+        1,
+        32,
+        1,
+        1
+      ]
+    },
+    "heads.ownership_conv.bias": {
+      "offset": 28417,
+      "length": 1,
+      "shape": [
+        1
+      ]
+    },
+    "heads.score_head.weight": {
+      "offset": 28418,
+      "length": 64,
+      "shape": [
+        1,
+        64
+      ]
+    },
+    "heads.score_head.bias": {
+      "offset": 28482,
+      "length": 1,
+      "shape": [
+        1
+      ]
+    },
+    "heads.policy_board_conv.weight": {
+      "offset": 28483,
+      "length": 32,
+      "shape": [
+        1,
+        32,
+        1,
+        1
+      ]
+    },
+    "heads.policy_board_conv.bias": {
+      "offset": 28515,
+      "length": 1,
+      "shape": [
+        1
+      ]
+    },
+    "heads.policy_pass_fc.weight": {
+      "offset": 28516,
+      "length": 32,
+      "shape": [
+        1,
+        32
+      ]
+    },
+    "heads.policy_pass_fc.bias": {
+      "offset": 28548,
+      "length": 1,
+      "shape": [
+        1
+      ]
+    }
+  }
+}

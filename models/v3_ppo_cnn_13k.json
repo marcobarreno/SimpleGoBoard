@@ -1,0 +1,157 @@
+{
+  "id": "v3_ppo_cnn_13k",
+  "name": "v3 ConvNet 16x2 (Classic PPO)",
+  "shortName": "v3 CNN16",
+  "algorithm": "ppo",
+  "dualHead": true,
+  "inChannels": 12,
+  "useGoPlanes": true,
+  "params": 9415,
+  "modelCfg": {
+    "type": "cnn",
+    "channels": 16,
+    "num_layers": 2,
+    "value_hidden": 32,
+    "activation": "relu",
+    "norm": "group",
+    "spatial_policy": true
+  },
+  "weightsFile": "v3_ppo_cnn_13k.bin",
+  "totalFloats": 9415,
+  "tensors": {
+    "trunk.0.weight": {
+      "offset": 0,
+      "length": 1728,
+      "shape": [
+        16,
+        12,
+        3,
+        3
+      ]
+    },
+    "trunk.1.weight": {
+      "offset": 1728,
+      "length": 16,
+      "shape": [
+        16
+      ]
+    },
+    "trunk.1.bias": {
+      "offset": 1744,
+      "length": 16,
+      "shape": [
+        16
+      ]
+    },
+    "trunk.3.weight": {
+      "offset": 1760,
+      "length": 2304,
+      "shape": [
+        16,
+        16,
+        3,
+        3
+      ]
+    },
+    "trunk.4.weight": {
+      "offset": 4064,
+      "length": 16,
+      "shape": [
+        16
+      ]
+    },
+    "trunk.4.bias": {
+      "offset": 4080,
+      "length": 16,
+      "shape": [
+        16
+      ]
+    },
+    "heads.value_conv.0.weight": {
+      "offset": 4096,
+      "length": 32,
+      "shape": [
+        2,
+        16,
+        1,
+        1
+      ]
+    },
+    "heads.value_conv.1.weight": {
+      "offset": 4128,
+      "length": 2,
+      "shape": [
+        2
+      ]
+    },
+    "heads.value_conv.1.bias": {
+      "offset": 4130,
+      "length": 2,
+      "shape": [
+        2
+      ]
+    },
+    "heads.value_fc.1.weight": {
+      "offset": 4132,
+      "length": 5184,
+      "shape": [
+        32,
+        162
+      ]
+    },
+    "heads.value_fc.1.bias": {
+      "offset": 9316,
+      "length": 32,
+      "shape": [
+        32
+      ]
+    },
+    "heads.value_fc.3.weight": {
+      "offset": 9348,
+      "length": 32,
+      "shape": [
+        1,
+        32
+      ]
+    },
+    "heads.value_fc.3.bias": {
+      "offset": 9380,
+      "length": 1,
+      "shape": [
+        1
+      ]
+    },
+    "heads.policy_board_conv.weight": {
+      "offset": 9381,
+      "length": 16,
+      "shape": [
+        1,
+        16,
+        1,
+        1
+      ]
+    },
+    "heads.policy_board_conv.bias": {
+      "offset": 9397,
+      "length": 1,
+      "shape": [
+        1
+      ]
+    },
+    "heads.policy_pass_fc.weight": {
+      "offset": 9398,
+      "length": 16,
+      "shape": [
+        1,
+        16
+      ]
+    },
+    "heads.policy_pass_fc.bias": {
+      "offset": 9414,
+      "length": 1,
+      "shape": [
+        1
+      ]
+    }
+  }
+}
