@@ -35,8 +35,8 @@ const BUILTIN_BOTS = [
   },
 ];
 
-const DEFAULT_CHAMP_ID = "v4_ppo_res24x2_20k";
-const DEFAULT_RIVAL_ID = "v4_ppo_cnn32x3_silu_20k";
+const DEFAULT_CHAMP_ID = "v5_az_res24x2_boot";
+const DEFAULT_RIVAL_ID = "v5_ppo_res24x2_33k";
 
 class SimpleGoApp {
   constructor() {
@@ -339,6 +339,8 @@ class SimpleGoApp {
     optHuman.textContent = "Human Player";
     selectEl.appendChild(optHuman);
 
+    const v5Group = document.createElement("optgroup");
+    v5Group.label = "GammaGo v5 Champions";
     const v4Group = document.createElement("optgroup");
     v4Group.label = "GammaGo v4 Neural Nets";
     const v3Group = document.createElement("optgroup");
@@ -348,10 +350,12 @@ class SimpleGoApp {
       const opt = document.createElement("option");
       opt.value = m.id;
       opt.textContent = `${m.name} (${m.eloRaw} Elo)`;
-      if (m.family === "v4") v4Group.appendChild(opt);
+      if (m.family === "v5") v5Group.appendChild(opt);
+      else if (m.family === "v4") v4Group.appendChild(opt);
       else v3Group.appendChild(opt);
     }
-    selectEl.appendChild(v4Group);
+    if (v5Group.children.length > 0) selectEl.appendChild(v5Group);
+    if (v4Group.children.length > 0) selectEl.appendChild(v4Group);
     if (v3Group.children.length > 0) selectEl.appendChild(v3Group);
 
     const classicGroup = document.createElement("optgroup");

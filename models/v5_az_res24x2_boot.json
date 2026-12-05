@@ -1,0 +1,269 @@
+{
+  "id": "v5_az_res24x2_boot",
+  "name": "v5 AlphaZero ResNet 24x2",
+  "shortName": "v5 AZ Res24x2",
+  "algorithm": "az",
+  "dualHead": true,
+  "inChannels": 12,
+  "useGoPlanes": true,
+  "params": 28445,
+  "modelCfg": {
+    "type": "resnet",
+    "channels": 24,
+    "num_blocks": 2,
+    "value_hidden": 48,
+    "activation": "relu",
+    "norm": "group",
+    "spatial_policy": true,
+    "global_pool": true,
+    "aux_heads": true
+  },
+  "weightsFile": "v5_az_res24x2_boot.bin",
+  "totalFloats": 28445,
+  "tensors": {
+    "stem.0.weight": {
+      "offset": 0,
+      "length": 2592,
+      "shape": [
+        24,
+        12,
+        3,
+        3
+      ]
+    },
+    "stem.1.weight": {
+      "offset": 2592,
+      "length": 24,
+      "shape": [
+        24
+      ]
+    },
+    "stem.1.bias": {
+      "offset": 2616,
+      "length": 24,
+      "shape": [
+        24
+      ]
+    },
+    "blocks.0.conv1.weight": {
+      "offset": 2640,
+      "length": 5184,
+      "shape": [
+        24,
+        24,
+        3,
+        3
+      ]
+    },
+    "blocks.0.norm1.weight": {
+      "offset": 7824,
+      "length": 24,
+      "shape": [
+        24
+      ]
+    },
+    "blocks.0.norm1.bias": {
+      "offset": 7848,
+      "length": 24,
+      "shape": [
+        24
+      ]
+    },
+    "blocks.0.global_bias.fc.weight": {
+      "offset": 7872,
+      "length": 1152,
+      "shape": [
+        24,
+        48
+      ]
+    },
+    "blocks.0.global_bias.fc.bias": {
+      "offset": 9024,
+      "length": 24,
+      "shape": [
+        24
+      ]
+    },
+    "blocks.0.conv2.weight": {
+      "offset": 9048,
+      "length": 5184,
+      "shape": [
+        24,
+        24,
+        3,
+        3
+      ]
+    },
+    "blocks.0.norm2.weight": {
+      "offset": 14232,
+      "length": 24,
+      "shape": [
+        24
+      ]
+    },
+    "blocks.0.norm2.bias": {
+      "offset": 14256,
+      "length": 24,
+      "shape": [
+        24
+      ]
+    },
+    "blocks.1.conv1.weight": {
+      "offset": 14280,
+      "length": 5184,
+      "shape": [
+        24,
+        24,
+        3,
+        3
+      ]
+    },
+    "blocks.1.norm1.weight": {
+      "offset": 19464,
+      "length": 24,
+      "shape": [
+        24
+      ]
+    },
+    "blocks.1.norm1.bias": {
+      "offset": 19488,
+      "length": 24,
+      "shape": [
+        24
+      ]
+    },
+    "blocks.1.global_bias.fc.weight": {
+      "offset": 19512,
+      "length": 1152,
+      "shape": [
+        24,
+        48
+      ]
+    },
+    "blocks.1.global_bias.fc.bias": {
+      "offset": 20664,
+      "length": 24,
+      "shape": [
+        24
+      ]
+    },
+    "blocks.1.conv2.weight": {
+      "offset": 20688,
+      "length": 5184,
+      "shape": [
+        24,
+        24,
+        3,
+        3
+      ]
+    },
+    "blocks.1.norm2.weight": {
+      "offset": 25872,
+      "length": 24,
+      "shape": [
+        24
+      ]
+    },
+    "blocks.1.norm2.bias": {
+      "offset": 25896,
+      "length": 24,
+      "shape": [
+        24
+      ]
+    },
+    "heads.value_trunk.0.weight": {
+      "offset": 25920,
+      "length": 2304,
+      "shape": [
+        48,
+        48
+      ]
+    },
+    "heads.value_trunk.0.bias": {
+      "offset": 28224,
+      "length": 48,
+      "shape": [
+        48
+      ]
+    },
+    "heads.value_out.weight": {
+      "offset": 28272,
+      "length": 48,
+      "shape": [
+        1,
+        48
+      ]
+    },
+    "heads.value_out.bias": {
+      "offset": 28320,
+      "length": 1,
+      "shape": [
+        1
+      ]
+    },
+    "heads.ownership_conv.weight": {
+      "offset": 28321,
+      "length": 24,
+      "shape": [
+        1,
+        24,
+        1,
+        1
+      ]
+    },
+    "heads.ownership_conv.bias": {
+      "offset": 28345,
+      "length": 1,
+      "shape": [
+        1
+      ]
+    },
+    "heads.score_head.weight": {
+      "offset": 28346,
+      "length": 48,
+      "shape": [
+        1,
+        48
+      ]
+    },
+    "heads.score_head.bias": {
+      "offset": 28394,
+      "length": 1,
+      "shape": [
+        1
+      ]
+    },
+    "heads.policy_board_conv.weight": {
+      "offset": 28395,
+      "length": 24,
+      "shape": [
+        1,
+        24,
+        1,
+        1
+      ]
+    },
+    "heads.policy_board_conv.bias": {
+      "offset": 28419,
+      "length": 1,
+      "shape": [
+        1
+      ]
+    },
+    "heads.policy_pass_fc.weight": {
+      "offset": 28420,
+      "length": 24,
+      "shape": [
+        1,
+        24
+      ]
+    },
+    "heads.policy_pass_fc.bias": {
+      "offset": 28444,
+      "length": 1,
+      "shape": [
+        1
+      ]
+    }
+  }
+}

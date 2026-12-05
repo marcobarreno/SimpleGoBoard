@@ -6,7 +6,7 @@
   <title>SimpleGoBoard — Play 9x9 Go vs GammaGo Neural Networks</title>
   <meta
     name="description"
-    content="Play 9x9 Go directly in your browser against trained GammaGo PPO, TD(lambda), and PUCT MCTS neural networks, or watch live AI vs AI matches."
+    content="Play 9x9 Go directly in your browser against trained GammaGo AlphaZero, PPO, TD(lambda), and PUCT MCTS neural networks, or watch live AI vs AI matches."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -78,7 +78,7 @@
           <button type="button" class="btn" id="btn-undo" title="Undo last move">Undo</button>
           <button type="button" class="btn" id="btn-pass" title="Pass your turn">Pass</button>
           <button type="button" class="btn btn-danger" id="btn-resign" title="Resign current game">Resign</button>
-          <button type="button" class="btn" id="btn-hint" title="Ask the top v4 champion for a move suggestion">Hint</button>
+          <button type="button" class="btn" id="btn-hint" title="Ask the top v5 champion for a move suggestion">Hint</button>
           <button type="button" class="btn btn-primary" id="btn-new-game">New Game</button>
         </div>
 
@@ -141,7 +141,7 @@
               <span class="stone-dot white"></span>
               White
             </span>
-            <span class="elo-tag" id="elo-white">1929 Elo</span>
+            <span class="elo-tag" id="elo-white">1904 Elo</span>
           </div>
           <div class="player-controls">
             <select id="select-white" class="select-input" aria-label="White player"></select>
@@ -236,7 +236,7 @@
 
   <footer class="footer-note">
     <span>Runs 100% in your browser via Float32Array Web Worker inference — zero server required.</span>
-    <span>Weights trained in GammaGo (v3 &amp; v4) · Tromp-Taylor area rules · Komi 5.5</span>
+    <span>Weights trained in GammaGo (v3–v5) · Tromp-Taylor area rules · Komi 5.5</span>
   </footer>
 
   <script type="module" src="./js/app.js"></script>
